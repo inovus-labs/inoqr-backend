@@ -1,4 +1,5 @@
 import logging
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 
@@ -10,7 +11,8 @@ def setup_logging():
         "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
     )
 
-    file_handler = logging.FileHandler(log_dir / "app.log", encoding="utf-8")
+    file_handler = RotatingFileHandler(filename= log_dir / "app.log",maxBytes=10 * 1024 * 1024,
+    backupCount=5, encoding="utf-8")
     file_handler.setFormatter(formatter)
 
     console_handler = logging.StreamHandler()
