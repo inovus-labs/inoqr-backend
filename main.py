@@ -2,7 +2,8 @@ from fastapi import FastAPI
 import logging
 from starlette.middleware.sessions import SessionMiddleware as OAuthMiddleware
 from app.config import config
-from app.routers import auth,resolver
+from app.auth import router as auth_router
+from app.resolver import router as resolver_router
 from fastapi import HTTPException
 from starlette.exceptions import HTTPException as StareletteHttpException
 from app.logger import setup_logging
@@ -33,8 +34,8 @@ app.add_exception_handler(
     validation_exception_handler,
 )
 
-app.include_router(auth.router)
-app.include_router(resolver.router)
+app.include_router(auth_router.router)
+app.include_router(resolver_router.router)
 
 if __name__ == "__main__":
     import uvicorn as uv
