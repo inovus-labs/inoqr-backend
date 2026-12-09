@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     # Frontend & App
     FRONTEND_URL: str = "http://127.0.0.1:8000"
+    API_BASE_URL: str = "http://127.0.0.1:8000"
     DEBUG: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8",extra="ignore")
