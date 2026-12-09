@@ -4,12 +4,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.utils.types import ErrorCode
 
+from app.utils.types import ErrorCode
 from app.auth.dependencies import get_current_user
-from app.config import config
 from app.database import get_db
-from app.models.folder import Folder
 from app.models.qr_code import QrCode
 from app.models.user import User
 from app.schemas.qr_code import (
@@ -18,43 +16,17 @@ from app.schemas.qr_code import (
     QrCodeResponse,
     QrCodeUpdate,
 )
-from app.services.qr_code import create_qr_code
+from app.qr_code.service import (
+    create_qr_code,
+    qr_code_to_response,
+    ensure_folder_owned,
+)
 
 
 router = APIRouter(
     prefix="/api/v1/qrs",
     tags=["QR Codes"],
 )
-
-
-def qr_code_to_response(qr_code: QrCode) -> QrCodeResponse:
-    response = QrCodeResponse.model_validate(qr_code)
-    response.resolver_url = (
-        f"{config.API_BASE_URL}/r/{qr_code.slug}/"
-    )
-    return response
-
-
-async def ensure_folder_owned(
-    db: AsyncSession,
-    folder_id: UUID,
-    user_id: UUID,
-):
-    result = await db.execute(
-        select(Folder.id).where(
-            Folder.id == folder_id,
-            Folder.user_id == user_id,
-        )
-    )
-
-    if result.first() is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={
-                "code": ErrorCode.NOT_FOUND,
-                "message": "Folder not found",
-            },
-        )
 
 
 @router.get(
@@ -80,7 +52,6 @@ async def list_qr_codes(
     )
 
     total = count_result.scalar_one()
-
     offset = (page - 1) * page_size
 
     result = await db.execute(
@@ -189,11 +160,9 @@ async def update_qr_code(
             },
         )
 
-    # Update destination
     if data.destination is not None:
         qr_code.destination = str(data.destination)
 
-    # Update folder
     if "folder_id" in data.model_fields_set:
         if data.folder_id is not None:
             await ensure_folder_owned(
@@ -201,13 +170,13 @@ async def update_qr_code(
                 data.folder_id,
                 current_user.id,
             )
+
         qr_code.folder_id = data.folder_id
 
     await db.commit()
     await db.refresh(qr_code)
 
     return qr_code_to_response(qr_code)
-
 
 
 @router.delete(
