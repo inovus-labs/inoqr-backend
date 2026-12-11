@@ -21,5 +21,8 @@ This repository contains the backend infrastructure for the platform, including:
 ## Contributors
 
 <p align="center">
-  <a href="https://github.com/inovus-labs/inoqr-backend/graphs/contributors"><img alt="contributors" src="https://shieldcn.dev/contributors/inovus-labs/inoqr-backend.svg?title=false&amp;preset=transparent&amp;names=true&amp;mode=dark&amp;border=false" /></a>
+  <a href="https://github.com/frizzycodes"><b>Frizzy</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/jaisalfrancis77-collab"><b>Jaisal</b>
+  </a>
 </p>
